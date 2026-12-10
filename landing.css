@@ -132,6 +132,8 @@ header {
 .format { display: block; font-size: 13px; color: var(--muted); margin-top: 12px; }
 .below-upload { display: flex; gap: 8px 18px; flex-wrap: wrap; margin-top: 10px; }
 .text-button {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
   border: 0;
   padding: 0;
@@ -142,7 +144,7 @@ header {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.text-button:hover:enabled { color: var(--orange); }
+.text-button:hover:not(:disabled) { color: var(--orange); }
 
 .station {
   min-width: 0;
