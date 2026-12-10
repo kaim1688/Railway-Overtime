@@ -5,14 +5,14 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>橘貓小站｜台鐵班表加班時數計算器</title>
   <meta name="description" content="本機 Excel 班表核對與加班時數試算工具">
-  <script src="js/theme.js?v=ffd1c6318881"></script>
-  <link rel="stylesheet" href="styles.css?v=ffd1c6318881">
+  <script src="js/theme.js?v=d69a2f3bc641"></script>
+  <link rel="stylesheet" href="styles.css?v=d69a2f3bc641">
   <script src="vendor/xlsx.full.min.js" defer></script>
-  <script type="module" src="js/app.js?v=ffd1c6318881"></script>
+  <script type="module" src="js/app.js?v=d69a2f3bc641"></script>
 </head>
 <body>
   <div id="landing"></div>
-  <template id="landing-template"><link rel="stylesheet" href="landing.css?v=ffd1c6318881"><div class="landing-page">
+  <template id="landing-template"><link rel="stylesheet" href="landing.css?v=d69a2f3bc641"><div class="landing-page">
   <svg id="handoff-file" class="handoff-file" viewBox="0 0 32 40" aria-hidden="true"><path d="M3 2h19l7 7v29H3z"/><path d="M21 2v9h8M9 18h14M9 24h14M9 30h10"/></svg>
   <div class="shell">
     <header>
@@ -44,7 +44,10 @@
             </div>
             <p id="error" class="error" role="alert" hidden></p>
           </div>
-          <div class="below-upload"><button id="open-workbench" class="text-button" type="button">開啟工作台</button><button id="demo" class="text-button" type="button">試用合成範例 <span aria-hidden="true">→</span></button></div>
+          <div class="below-upload">
+            <button id="open-workbench" class="text-button" type="button">開啟工作台</button>
+            <a class="text-button" href="https://kaim1688.github.io/Night-shift-allowance/" target="_blank" rel="noopener">三花貓小站(夜點費填表器)</a>
+          </div>
         </div>
 
         <figure class="station">

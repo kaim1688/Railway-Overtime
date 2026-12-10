@@ -1,6 +1,6 @@
-import {calculate,datesInMonth,previousMonth,validDate,DEFAULT_HOLIDAYS,TYPHOON_DATES} from './rules.js?v=ffd1c6318881';
-import {parseRoster,combineEmployees,rosterBlocks} from './excel.js?v=ffd1c6318881';
-import {CALENDAR_VERSION,CALENDAR_SOURCES} from './holidays.js?v=ffd1c6318881';
+import {calculate,datesInMonth,previousMonth,validDate,DEFAULT_HOLIDAYS,TYPHOON_DATES} from './rules.js?v=d69a2f3bc641';
+import {parseRoster,combineEmployees,rosterBlocks} from './excel.js?v=d69a2f3bc641';
+import {CALENDAR_VERSION,CALENDAR_SOURCES} from './holidays.js?v=d69a2f3bc641';
 
 export function defaultCalendars() {
   return Object.fromEntries(Object.entries(DEFAULT_HOLIDAYS).map(([month,dates])=>[month,{dates:[...dates],

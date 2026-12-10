@@ -11,7 +11,7 @@ export function waitForPresentation(ms, signal) {
   });
 }
 
-export function initLanding({importFile, loadSample, hasReport}) {
+export function initLanding({importFile, hasReport}) {
   const host = document.getElementById('landing');
   const root = host.attachShadow({mode:'open'});
   root.append(document.getElementById('landing-template').content.cloneNode(true));
@@ -139,8 +139,8 @@ export function initLanding({importFile, loadSample, hasReport}) {
   $('open-workbench').addEventListener('click',openWorkbench);
   $('choose').addEventListener('click',()=>$('file').click());
 
-  async function process(file, sample=false) {
-    if (busy || (!file && !sample)) return;
+  async function process(file) {
+    if (busy || !file) return;
     busy = true;
     stopPet();
     stopTrain();
@@ -159,10 +159,9 @@ export function initLanding({importFile, loadSample, hasReport}) {
     $('ready').hidden = true;
     $('working').hidden = false;
     $('error').hidden = true;
-    $('demo').disabled = true;
     $('open-workbench').disabled = true;
     $('stage-title').textContent = signal.aborted ? '橘貓正在整理班表' : '班表交給橘貓了';
-    $('filename').textContent = sample ? '合成範例（非正式班表）' : file.name;
+    $('filename').textContent = file.name;
     $('bubble').textContent = '收到，交給我吧！';
     $('announcement').textContent = '讀取與計算中，資料留在本機。';
     page.classList.add('busy');
@@ -180,7 +179,7 @@ export function initLanding({importFile, loadSample, hasReport}) {
     try {
       // Give the busy state one paint before synchronous workbook parsing.
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-      const error = sample ? await loadSample() : await importFile(file);
+      const error = await importFile(file);
       if (error) throw new Error(error);
       if (hasReport()) {
         await Promise.all([received,minimumWork]);
@@ -207,7 +206,6 @@ export function initLanding({importFile, loadSample, hasReport}) {
       $('file').value = '';
       $('ready').hidden = false;
       $('working').hidden = true;
-      $('demo').disabled = false;
       $('open-workbench').disabled = false;
       page.classList.remove('busy','receiving','complete');
       updatePetControl();
@@ -217,7 +215,6 @@ export function initLanding({importFile, loadSample, hasReport}) {
     }
   }
   $('file').addEventListener('change',e=>process(e.target.files[0]));
-  $('demo').addEventListener('click',()=>process(null,true));
   let depth = 0;
   const drop = $('dropzone');
   function offerFile(active) {

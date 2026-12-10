@@ -1,10 +1,10 @@
-import { KEYS, LABELS, HOUR_RATES, REGIMES, datesInMonth, previousMonth, STARRED_ATTENDANCE_DATE, TYPHOON_KEYS, typhoonValues, typhoonDateLabel } from './rules.js?v=ffd1c6318881';
-import { readWorkbook, reportWorkbook, rosterBlocks, rosterMonth, hasRosterLayout } from './excel.js?v=ffd1c6318881';
-import { defaultCalendars, parseHolidayInput, calculateImportedRoster } from './workflow.js?v=ffd1c6318881';
-import { sampleRows, templateRows } from './sample.js?v=ffd1c6318881';
-import {initPrinting,clearPrint} from './print.js?v=ffd1c6318881';
-import {initCatEffect} from './cat.js?v=ffd1c6318881';
-import {initLanding} from './landing.js?v=ffd1c6318881';
+import { KEYS, LABELS, HOUR_RATES, REGIMES, datesInMonth, previousMonth, STARRED_ATTENDANCE_DATE, TYPHOON_KEYS, typhoonValues, typhoonDateLabel } from './rules.js?v=d69a2f3bc641';
+import { readWorkbook, reportWorkbook, rosterBlocks, rosterMonth, hasRosterLayout } from './excel.js?v=d69a2f3bc641';
+import { defaultCalendars, parseHolidayInput, calculateImportedRoster } from './workflow.js?v=d69a2f3bc641';
+import { sampleRows, templateRows } from './sample.js?v=d69a2f3bc641';
+import {initPrinting,clearPrint} from './print.js?v=d69a2f3bc641';
+import {initCatEffect} from './cat.js?v=d69a2f3bc641';
+import {initLanding} from './landing.js?v=d69a2f3bc641';
 const $=id=>document.getElementById(id);
 const XLSX=globalThis.XLSX;
 const mobile=window.matchMedia('(max-width:720px)');
@@ -266,6 +266,5 @@ refreshDates();
 if(!XLSX){message('本機 SheetJS 程式庫載入失敗，請確認 dist/vendor/xlsx.full.min.js 完整存在。',true);busy(true);}
 initLanding({
   importFile:file=>importFile({target:{files:[file],value:''}},'current'),
-  loadSample:()=>{$('sample').click();return state.report ? null : $('message').textContent;},
   hasReport:()=>Boolean(state.report)
 });
