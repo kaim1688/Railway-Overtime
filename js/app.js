@@ -1,10 +1,10 @@
-import { KEYS, LABELS, HOUR_RATES, REGIMES, datesInMonth, previousMonth, STARRED_ATTENDANCE_DATE, TYPHOON_KEYS, typhoonValues, typhoonDateLabel } from './rules.js?v=d69a2f3bc641';
-import { readWorkbook, reportWorkbook, rosterBlocks, rosterMonth, hasRosterLayout } from './excel.js?v=d69a2f3bc641';
-import { defaultCalendars, parseHolidayInput, calculateImportedRoster } from './workflow.js?v=d69a2f3bc641';
-import { sampleRows, templateRows } from './sample.js?v=d69a2f3bc641';
-import {initPrinting,clearPrint} from './print.js?v=d69a2f3bc641';
-import {initCatEffect} from './cat.js?v=d69a2f3bc641';
-import {initLanding} from './landing.js?v=d69a2f3bc641';
+import { KEYS, LABELS, HOUR_RATES, REGIMES, datesInMonth, previousMonth, STARRED_ATTENDANCE_DATE, TYPHOON_KEYS, typhoonValues, typhoonDateLabel } from './rules.js?v=a4e4291cfa1b';
+import { readWorkbook, reportWorkbook, rosterBlocks, rosterMonth, hasRosterLayout } from './excel.js?v=a4e4291cfa1b';
+import { defaultCalendars, parseHolidayInput, calculateImportedRoster } from './workflow.js?v=a4e4291cfa1b';
+import { sampleRows, templateRows } from './sample.js?v=a4e4291cfa1b';
+import {initPrinting,clearPrint} from './print.js?v=a4e4291cfa1b';
+import {initCatEffect} from './cat.js?v=a4e4291cfa1b';
+import {initLanding} from './landing.js?v=a4e4291cfa1b';
 const $=id=>document.getElementById(id);
 const XLSX=globalThis.XLSX;
 const mobile=window.matchMedia('(max-width:720px)');
@@ -84,8 +84,7 @@ function busy(value) {
 }
 async function importFile(event,which) {
   const file=event.target.files[0];if(!file)return;
-  invalidate();state[which]=null;
-  if(which==='current'){state.demo=false;$('regime').value='';$('month').value='';refreshDates();}
+  if (state.busy) return '正在讀取上一份班表，請稍候再試。';
   busy(true);
   try {
     if(!/\.xlsx$/i.test(file.name))throw new Error('請匯入 .xlsx 格式。');
@@ -99,10 +98,16 @@ async function importFile(event,which) {
       });
       if(!found)throw layoutError || new Error('找不到可辨識的班表。請改選含姓名、日期與班別的班表，或使用空白範本。');
     }
+    // A rejected replacement must leave the current report and its settings intact.
+    invalidate();
+    if(which==='current'){state.demo=false;$('regime').value='';$('month').value='';refreshDates();}
     setBook(which,workbook,file.name);
     run();
   } catch(error) {
-    state[which]=null;
+    if (state[which]) {
+      message(`未更換班表：${error.message} 仍保留原本的資料。`,true);
+      return error.message;
+    }
     const select=$(which==='current'?'sheet':'prev-sheet');select.replaceChildren(node('option','讀取失敗，請重新選檔'));
     if(which==='current')$('file-state').textContent='本月檔案讀取失敗。';
     message(`無法匯入：${error.message}`,true);

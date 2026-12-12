@@ -289,42 +289,42 @@ details>summary{cursor:pointer;font-size:0.928571rem;font-weight:600}#report>det
 /* The landing and workbench share these colors. Print uses its existing sheet styles. */
 @media screen {
   :root {
-    --station-ground: #faf3e7;
-    --station-ink: #30271d;
-    --station-muted: #635341;
-    --station-paper: #fffaf0;
-    --station-line: #e0cdb4;
-    --station-edge: #ac9074;
+    --station-ground: #f6f1e4;
+    --station-ink: #203c38;
+    --station-muted: #4f6059;
+    --station-paper: #fffdf4;
+    --station-line: #d7cbb1;
+    --station-edge: #9d8962;
     --station-shadow: #63412418;
-    --station-accent: #9c411f;
-    --station-action: #a3421a;
-    --station-action-hover: #853415;
-    --station-action-edge: #712b13;
+    --station-accent: #086359;
+    --station-action: #07554e;
+    --station-action-hover: #103f3c;
+    --station-action-edge: #143733;
     --station-on-action: #fff9ef;
-    --station-hover: #fae5ce;
-    --station-table-head: #f0e2ca;
-    --station-board: #f5e8d2;
+    --station-hover: #deeee7;
+    --station-table-head: #efe7d5;
+    --station-board: #f5eed9;
     --metric-warning: #faf0df;
-    --station-bar: #32534d;
+    --station-bar: #0e3936;
   }
   :root[data-theme=dark] {
-    --station-ground: #151e31;
+    --station-ground: #0c1e2d;
     --station-ink: #f5ead7;
     --station-muted: #c9bca8;
-    --station-paper: #202c43;
+    --station-paper: #132c3a;
     --station-line: #46546e;
     --station-edge: #7786a1;
     --station-shadow: #0b111e65;
-    --station-accent: #ffbc86;
-    --station-action: #f7a66d;
+    --station-accent: #f9d699;
+    --station-action: #ffcd80;
     --station-action-hover: #ffbc89;
     --station-action-edge: #b66335;
     --station-on-action: #321d14;
     --station-hover: #374360;
-    --station-table-head: #303f5b;
-    --station-board: #25344e;
+    --station-table-head: #203a48;
+    --station-board: #193340;
     --metric-warning: #352c1e;
-    --station-bar: #1f2d45;
+    --station-bar: #112a37;
   }
   :root, :root[data-theme=dark] {
     color: var(--station-ink);
@@ -414,4 +414,142 @@ details>summary{cursor:pointer;font-size:0.928571rem;font-weight:600}#report>det
   #workbench .page-title { padding: 12px 14px; }
   #workbench .results > .section-head:first-child { padding: 12px; }
   #workbench #daily tfoot th { background: none; }
+}
+button.brand,button.brand:hover:enabled{background:none;border:none;color:#ffe4ae}
+
+
+/* 3.0  |  站務簿。列印保留原來的 A4 格式。 */
+@media screen {
+  #workbench{
+    --book:"Source Han Serif TC","Noto Serif TC","Songti TC","PMingLiU",serif;
+    --metal:#ac8b54;--rail-signal:#ffb568;--rail-line:#f6dda4;
+    --view:url(assets/ridge.webp);
+    background:radial-gradient(ellipse 75% 500px at 50% 0,#d3b47439,transparent),var(--station-ground);
+    min-height:100svh
+  }
+  [data-theme=dark] #workbench{--view:url(assets/ridge-moon.webp);--metal:#b79962}
+  #workbench .topbar{
+    padding:9px 3vw;border-bottom:3px double #d3ac66;
+    background:linear-gradient(108deg,#103936,#174a47 48%,#0c3331);
+    min-height:64px;gap:18px
+  }
+  [data-theme=dark] #workbench .topbar{background:linear-gradient(105deg,#081b27,#102f3e,#0b2029)}
+  #workbench .topbar .brand{font:700 1.45rem var(--book);letter-spacing:.1em;padding:0;min-height:44px}
+  #workbench .brand svg{stroke:#fbd494}
+  #workbench .topbar-actions{margin-left:auto}
+  #workbench .topbar-actions button,#workbench #back-home,.font-control select{
+    border-radius:2px;border:1px solid #c6af78a1;
+    color:#fff3d6;background:#051e224a;min-height:44px
+  }
+  #workbench .topbar button:enabled:hover,#workbench #back-home:hover{background-color:#ffffff18}
+  #workbench #back-home:before{content:"‹";font:20px Georgia;line-height:.6;margin-right:7px}
+  #workbench main{padding-top:20px}
+  #workbench .page-title{
+    position:relative;isolation:isolate;
+    margin-bottom:22px;padding:14px 28px;
+    background:linear-gradient(90deg,#082b2bf5 2%,#102e31cc 28%,#10263655 56%,#0b242cee 98%),var(--view) center 30%/cover;
+    color:#fff3d3;border:1px solid var(--metal);border-radius:2px;
+    box-shadow:inset 0 0 0 4px #0e2b303b,0 4px 12px #081d1721
+  }
+  #workbench .page-title:before{content:"";position:absolute;inset:5px;border:1px solid #f4c77580;pointer-events:none;z-index:-1}
+  #workbench :is(h1,h2,h3,.metric dt){font-family:var(--book);font-weight:800;letter-spacing:.055em}
+  #workbench .page-title h1{font-size:clamp(1.65rem,2vw,2.28rem)}
+  #workbench .page-title p,#workbench .version{color:#fff5d5;letter-spacing:.16em;text-shadow:0 1px 3px #07150f}
+  #workbench .rail-panel{filter:drop-shadow(0 2px 2px #191913)}
+  #rail-art{height:74px}
+  #workbench .workspace{gap:22px}
+  #workbench :is(.results,.setup,.rule-note,.typhoon-section){
+    border:1px solid var(--station-edge);border-radius:2px;box-shadow:0 3px 12px #3d260810;
+    padding:20px;background:var(--paper)
+  }
+  #workbench .setup{border-top:4px solid var(--metal)}
+  #workbench .help{font-size:max(.89rem,12px)}
+  #workbench #setup-caption{display:block;width:100%;margin-top:4px}
+  #workbench #setup-fold>summary{border-bottom:1px solid var(--line);padding-bottom:14px}
+  #workbench .results>.section-head:first-child{padding:0 0 16px;border:0;border-bottom:3px double var(--line);border-radius:0;background:none}
+  #workbench :is(h2,.metric dt){color:var(--station-accent)}
+  #workbench h2:before{content:"";display:inline-block;width:.43em;height:.43em;transform:rotate(45deg);background:var(--metal);border:1px solid var(--paper);outline:1px solid var(--metal);vertical-align:.12em;margin:0 .61em 0 .14em}
+  #workbench :is(input,textarea,select){border-radius:2px}
+  #workbench input::file-selector-button{background:#104e48;color:#fff2d0;padding:7px 10px}
+  #workbench main button:not(.person-link,.cat-button){border-radius:3px;min-height:44px}
+  #workbench main :is(#export,#sample),#workbench main #sample:enabled:hover{
+    background:linear-gradient(140deg,#19564c,#083534);border:1px solid #aa864e;box-shadow:inset 0 0 0 2px #14433e,inset 0 0 0 3px #d6b57e9c;color:#ffebbe;padding-inline:18px
+  }
+  #workbench main button:not(.cat-button,.person-link):enabled:hover{filter:brightness(1.16);border-color:var(--metal)}
+  #workbench main #export:hover:enabled{color:#fff0c8}
+  #workbench .secondary-actions{gap:6px}
+  #workbench .secondary-actions button{flex:auto;padding-inline:6px}
+  #workbench #empty{border:none;min-height:390px;background:radial-gradient(ellipse at center,#dbb7771a,transparent 68%);padding:24px 5px}
+  .ledger{width:min(320px,80%);aspect-ratio:2;background:url(assets/ledger.webp) center/contain no-repeat;filter:drop-shadow(0 6px 8px #321b0929);margin-bottom:20px}
+  #workbench .empty svg{display:none}
+  #workbench .dashboard{gap:0;border:1px solid var(--line);background:var(--station-board);padding:11px 0;margin-bottom:14px}
+  #workbench .metric{border:0;border-radius:0;background:transparent;padding:5px 20px}
+  #workbench .metric+.metric{border-left:1px solid var(--line)}
+  #workbench .metric-check.pending{background:var(--metric-warning)}
+  #workbench .metric strong{font-family:Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+  #workbench :is(.table-scroll,.report-state,.feedback){border-radius:2px}
+  #workbench .table-scroll:focus-visible{outline-offset:1px}
+  #workbench .report-state{border-width:0 0 0 3px}
+  #workbench .daily-section{border-top:3px double var(--line)}
+  #workbench .results :is(th,td){padding-inline:8px}
+  #workbench #summary-view-toggle{color:var(--station-accent)}
+  #workbench summary{cursor:pointer}
+  #workbench .topbar-actions button:disabled{opacity:.9}
+  [data-motion=on] #workbench main{animation:unfold .33s ease-out}
+  @keyframes unfold{from{opacity:.6;transform:translateY(6px)}}
+}
+@media screen and (max-width:1100px) {
+  #workbench .topbar-actions .local-tag{display:none}
+  #workbench :is(.setup,.results){padding:16px}
+  #workbench .section-head{flex-wrap:wrap;gap:10px}
+  #workbench .metric{padding:6px 10px}
+  #workbench .workspace{gap:15px}
+}
+@media screen and (max-width:720px) {
+  #workbench .topbar{display:grid;grid-template-columns:1fr auto;padding:7px 4%;gap:6px}
+  #workbench .topbar .brand{justify-content:flex-start;font-size:1.2rem}
+  #workbench .topbar-actions{grid-column:1/-1;display:flex;gap:5px;justify-content:space-between}
+  #workbench .topbar button:not(.brand){padding:5px 8px;font-size:12px}
+  #workbench .font-control{gap:4px;font-size:12px}
+  #workbench main{padding:14px 3%}
+  #workbench .page-title{padding:14px 16px 6px;gap:0;margin-bottom:14px}
+  #workbench .page-title h1{font-size:clamp(16px,5vw,22px)}
+  #workbench .title-copy{text-shadow:0 1px 5px #08171a,0 0 8px #08171a}
+  #workbench .rail-panel{display:flex;flex-direction:row-reverse;align-items:center}
+  #workbench .rail-track{flex:1;margin-top:0}
+  #workbench .version{font-size:11px;letter-spacing:.03em}
+  #rail-art{height:52px}
+  #workbench .rail-cat{top:-11px}
+  #workbench .setup{padding:0}
+  #workbench .setup-fields{padding-top:10px}
+  #workbench .results{padding:14px}
+  #workbench .dashboard{padding:0}
+  #workbench .metric+.metric{border-left:0;border-top:1px solid var(--line)}
+  #workbench .metric{padding:10px 12px}
+  #workbench .results :is(th,td){padding-inline:10px}
+  #workbench .report-actions button{font-size:13px;padding-inline:7px}
+  #workbench #empty{min-height:260px}
+}
+@media screen and (max-width:370px){
+  #workbench .font-control{font-size:0}
+  #workbench .font-control select{font-size:14px}
+}
+
+
+@media screen {
+  #workbench #summary th .rate-badge{display:block;width:fit-content;margin:5px 0 0 auto}
+  #workbench .results #summary :is(th,td){padding-inline:6px}
+  #workbench main button#export:enabled,#workbench main button#export:enabled:hover {
+    background:linear-gradient(#236258,#0b3936);color:#ffe8b5;border:1px solid #b99857
+  }
+  #workbench button:disabled{opacity:.62}
+  #workbench .topbar select option{background:#103936;color:#fff}
+  #workbench .report-actions{gap:8px}
+  #workbench .results .section-head>div:first-child{flex:1 1 240px}
+  #workbench :is(.results,.setup,.typhoon-section) {overflow-wrap:anywhere;min-width:0}
+  #workbench :is(.results,.setup) button.person-link{white-space:normal;overflow-wrap:anywhere}
+}
+@media screen and (max-width:720px) {
+  #workbench .results .section-head>div:first-child{flex-basis:100%}
+  #workbench .title-copy h1{letter-spacing:0}
 }

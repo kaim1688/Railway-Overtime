@@ -5,107 +5,101 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>橘貓小站｜台鐵班表加班時數計算器</title>
   <meta name="description" content="本機 Excel 班表核對與加班時數試算工具">
-  <script src="js/theme.js?v=d69a2f3bc641"></script>
-  <link rel="stylesheet" href="styles.css?v=d69a2f3bc641">
+  <link rel="icon" href="assets/seal.svg"><link rel="preload" as="style" href="landing.css?v=a4e4291cfa1b"><script src="js/theme.js?v=a4e4291cfa1b"></script>
+  <link rel="stylesheet" href="styles.css?v=a4e4291cfa1b">
   <script src="vendor/xlsx.full.min.js" defer></script>
-  <script type="module" src="js/app.js?v=d69a2f3bc641"></script>
+  <script type="module" src="js/app.js?v=a4e4291cfa1b"></script>
 </head>
 <body>
   <div id="landing"></div>
-  <template id="landing-template"><link rel="stylesheet" href="landing.css?v=d69a2f3bc641"><div class="landing-page">
-  <svg id="handoff-file" class="handoff-file" viewBox="0 0 32 40" aria-hidden="true"><path d="M3 2h19l7 7v29H3z"/><path d="M21 2v9h8M9 18h14M9 24h14M9 30h10"/></svg>
-  <div class="shell">
-    <header>
-      <a class="brand" href="./" aria-label="橘貓小站首頁"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h5v4h8V4h5v14h-3v3H6v-3H3z" fill="currentColor"/><path d="M7 12h3v3H7zm7 0h3v3h-3z" fill="#f7f2e5"/></svg><span>橘貓小站</span></a>
-      <div class="header-actions">
-        <button id="theme" class="control" type="button" aria-label="切換深色模式" aria-pressed="false"><svg class="moon-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 12A7 7 0 018 3a7 7 0 108 9Z"/></svg><svg class="sun-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3"/><path d="M10 1v3m0 12v3M1 10h3m12 0h3M4 4l2 2m8 8 2 2M4 16l2-2m8-8 2-2"/></svg><span id="theme-label">深色</span></button>
-        <button id="motion" class="control" type="button" aria-pressed="true">動畫開</button>
-      </div>
-    </header>
-
-    <main>
-      <section class="welcome" aria-labelledby="title">
-        <div class="intro">
-          <div class="headline"><h1 id="title">橘貓小站</h1><p>台鐵班表加班時數計算器</p></div>
-          <div id="dropzone" class="dropzone">
-            <div id="ready">
-              <svg class="file-icon" viewBox="0 0 32 36" aria-hidden="true"><path d="M5 2h15l7 7v25H5zM20 2v8h7M10 17h12M10 23h12M15 12v17" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-              <h2 class="desktop-hint">拖放 Excel 班表至此</h2>
-              <button id="choose" class="primary" type="button">選擇班表 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
-              <input id="file" type="file" accept=".xlsx" hidden aria-label="選擇 Excel 班表">
-              <span class="format">Excel .xlsx · 最多 20MB</span>
-            </div>
-            <div id="working" role="group" aria-labelledby="stage-title" hidden>
-              <span class="status-mark" aria-hidden="true">···</span>
-              <h2 id="stage-title">橘貓收到班表了</h2>
-              <p id="filename" class="filename"></p>
-              <p class="loading-note">資料留在本機，請稍候。</p>
-              
-            </div>
-            <p id="error" class="error" role="alert" hidden></p>
-          </div>
-          <div class="below-upload">
-            <button id="open-workbench" class="text-button" type="button">開啟工作台</button>
-            <a class="text-button" href="https://kaim1688.github.io/Night-shift-allowance/" target="_blank" rel="noopener">三花貓小站(夜點費填表器)</a>
-          </div>
-        </div>
-
-        <figure class="station">
-          <div class="scene-viewport">
-            <div class="scene-image" role="img" aria-label="櫻花掩映的橘貓小站，橘貓在木屋門廊打盹">
-              <span class="scene-ambience" aria-hidden="true">
-                <span class="sakura-petal"></span><span class="sakura-petal"></span><span class="sakura-petal"></span><span class="sakura-petal"></span>
-                <span class="scene-fireflies"><span></span><span></span><span></span><span></span><span></span></span>
-              </span>
-            </div>
-            <span class="receiving-tray" aria-hidden="true"></span>
-            <div class="train-window" aria-hidden="true"><div class="train-runner"><svg viewBox="0 0 210 56" shape-rendering="crispEdges"><path class="train-body" d="M4 10h84v8h8v28H4zM106 10h84v8h8v28h-92z"/><path class="train-roof" d="M9 6h74v5H9zm102 0h74v5h-74z"/><path class="train-windows" d="M13 17h15v13H13zm23 0h15v13H36zm23 0h15v13H59zm55 0h15v13h-15zm23 0h15v13h-15zm23 0h15v13h-15z"/><path class="train-stripe" d="M4 34h92v5H4zm102 0h92v5h-92z"/><path class="train-wheels" d="M15 45h15v8H15zm53 0h15v8H68zm47 0h15v8h-15zm53 0h15v8h-15zM96 37h10v5H96z"/><path fill="#f0d79a" d="M190 23h8v7h-8z"/></svg></div></div>
-          </div>
-          <figcaption class="station-console">
-            <button id="pet-cat" class="pet-cat" type="button" aria-label="和橘貓打招呼" title="和橘貓打招呼">
-              <svg class="world" viewBox="140 186 272 246" aria-hidden="true">
-            <g class="cat" transform="translate(194 232) scale(6)">
-              <g class="cat-pose">
-              <path class="tail" fill="#b9682c" d="M23 22h4v-2h3v-7h-3v-3h3v1h3v10h-2v4h-8z"/>
-              <path fill="#e6a442" d="M4 3h3v2h2v3h10V5h2V3h3v6h2v13h-2v7h-2v2H5v-2H3v-6H1V11h3z"/>
-              <path fill="#f4bf5b" d="M6 7h3v3h10V7h3v5h2v9h-3v5H6v-5H3v-9h3z"/>
-              <path fill="#b9682c" d="M4 4h2v4H4zm18 0h2v4h-2zM10 9h2v4h-2zm4 0h2v5h-2zm4 0h2v4h-2zM3 17h4v2H3zm18 0h3v2h-3zM4 25h3v2H4zm16 0h4v2h-4z"/>
-              <path class="eyes" fill="#493a2b" d="M7 15h2v3H7zm11 0h2v3h-2z"/>
-              <path class="sleep-eyes" fill="#493a2b" d="M6 16h1v1h2v-1h1v2H6zm11 0h1v1h2v-1h1v2h-4z"/>
-              <path fill="#fff0c7" d="M9 19h9v3h-2v2h-5v-2H9zm1 8h8v4h-8z"/>
-              <path fill="#a95838" d="M12 19h3v2h-3z"/>
-              <path fill="#db8d40" d="M5 29h4v2H5zm13 0h4v2h-4z"/>
-              <path fill="#5d7a60" d="M3 22h21v2H3z"/><path fill="#f7e3a9" d="M16 22h3v3h-3z"/>
-              <path class="cat-paw" fill="#e6a442" d="M21 24h4v3h-4z"/>
-              </g>
-            </g>
-            <g><path class="tray-lip" d="M218 392h119v9H218z"/><path class="tray-face" d="M224 401h107v17H224z"/><path class="tray-slot" d="M247 405h61v5h-61z"/></g>
-            <g class="paper" transform="translate(153 350)"><path fill="#fff9e9" d="M0 0h37v49H0z"/><path fill="#627d62" d="M6 7h25v5H6zm0 11h25v3H6zm0 8h25v3H6zm0 8h17v3H6z"/></g>
-            <g class="sparkles" fill="#b66a32"><path d="M184 215h6v6h6v6h-6v6h-6v-6h-6v-6h6zM374 274h5v5h5v5h-5v5h-5v-5h-5v-5h5z"/></g>
-            <g class="pet-stars"><path d="M178 282h5v5h5v5h-5v5h-5v-5h-5v-5h5z"/><path d="M366 245h5v5h5v5h-5v5h-5v-5h-5v-5h5z"/><path d="M400 320h4v4h4v4h-4v4h-4v-4h-4v-4h4z"/><path d="M180 360h4v4h4v4h-4v4h-4v-4h-4v-4h4z"/></g>
-            <g class="sleep-z"><path d="M360 223h18v4h-4v4h-4v4h8v4h-18v-4h4v-4h4v-4h-8z"/><path d="M390 194h14v3h-3v3h-3v3h6v3h-14v-3h3v-3h3v-3h-6z"/></g>
-              </svg>
-            </button>
-            <span class="bubble" id="bubble" aria-hidden="true">喵，今天也辛苦了。</span>
-            <button id="station-sign" class="control station-sign" type="button" aria-label="點站牌，讓小火車經過">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="2" width="12" height="13" rx="2"/><path d="M4 9h12M10 3v6M6 15l-2 3m10-3 2 3M7 12h1m4 0h1"/></svg>
-              小火車
-            </button>
-          </figcaption>
-        </figure>
-      </section>
-
-      <p class="privacy-note" id="announcement" role="status" aria-live="polite">班表僅在本機處理，不會上傳。</p>
-    </main>
-    <footer><span>MVP 0.5.2 · 線上版</span></footer>
+  <template id="landing-template">
+<link rel="stylesheet" href="landing.css?v=a4e4291cfa1b">
+<div class="landing-page">
+  <div class="vista" aria-hidden="true">
+    <div class="landscape"></div>
+    <div class="landscape after"></div>
+    <div class="eyes"></div>
+    <div class="lamp"></div>
+    <div class="mist"></div>
+    <div class="sprig"></div>
+    <div class="paper-lantern"></div>
+    <i class="receiving-tray"></i>
   </div>
+  <canvas id="air" aria-hidden="true"></canvas>
+  <div class="wash"></div>
+  <div class="rim" aria-hidden="true"></div>
+  <header>
+    <button id="station-sign" title="點站牌，讓小火車進站" aria-label="點站牌，讓小火車經過">
+      <svg viewBox="0 0 24 24" aria-hidden="true" ><path d="M5 14V6q0-3 7-3t7 3v8q0 4-3 4H8q-3 0-3-4ZM5 11h14M12 6v5M8 18l-4 4m12-4 4 4M7 20h10M9 1h6"/><circle cx="9" cy="14.5" r=".8"/><circle cx="15" cy="14.5" r=".8"/></svg>
+      <span id="chapter">花間一夢</span>
+    </button>
+    <div class="controls">
+      <button id="theme" aria-label="切換夜景"><svg viewBox="0 0 24 24" aria-hidden="true" class="byday"><path d="M20.8 14A9 9 0 0 1 10 3a9 9 0 1 0 10.8 11ZM17 3v6m-3-3h6m0 4v3m-1.5-1.5h3"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="bynight"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2m0-15.6-2.2 2.2M6.4 17.6l-2.2 2.2"/></svg></button>
+      <button id="motion" aria-label="關閉動畫"><svg viewBox="0 0 24 24" aria-hidden="true" class="pause"><path d="M8 5v14M16 5v14"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="play"><path d="M7 4v16l13-8Z"/></svg></button>
+      <button id="preferences" title="畫面設定" aria-haspopup="dialog" aria-label="畫面設定"><svg viewBox="0 0 24 24" aria-hidden="true" ><path d="m10 2-.6 2.5-2.2 1.1-2.5-.9-2.2 3.9 2 1.8v3.1l-2 1.9 2.2 3.8 2.6-.7 2.1 1 .6 2.5h4l.6-2.5 2.2-1 2.5.7 2.2-3.8-2-1.9v-3.1l2-1.8-2.2-3.9-2.5.9-2.2-1.1L14 2Z"/><circle cx="12" cy="12" r="3.7"/></svg></button>
+    </div>
+  </header>
+  <main aria-labelledby="title">
+    <div class="identity">
+      <h1 id="title"><span>橘貓小站</span></h1>
+      <p class="caption"><i></i>台鐵班表加班時數計算器<i></i></p>
+    </div>
+    <div id="dropzone">
+      <div id="ready">
+        <button id="choose" aria-describedby="format">
+          <svg viewBox="0 0 24 24" aria-hidden="true" ><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 16l3-3 3 3m-3-3v6M8 8h3"/></svg>選擇班表
+        </button>
+        <input id="file" type="file" accept=".xlsx" hidden aria-label="選擇 Excel 班表">
+        <p id="format"><span class="desktop-hint">或拖放 </span>Excel .xlsx<span class="desktop-hint"> 至此</span>　·　上限 20 MB</p>
+      </div>
+      <div id="working" role="group" aria-labelledby="stage-title" hidden>
+        <h2 id="stage-title">橘貓收到班表了</h2>
+        <p id="filename"></p>
+        <div class="progress"></div>
+      </div>
+      <p id="error" role="alert" hidden></p>
+    </div>
+    <nav aria-label="小站工具">
+      <button id="open-workbench"><svg viewBox="0 0 24 24" aria-hidden="true" ><path d="M2 4Q7 3 12 6Q17 3 22 4v15q-5-1-10 2Q7 18 2 19ZM12 6v15M5 8l4 1M5 12l4 1M15 9l4-1m-4 5 4-1"/></svg>開啟工作台</button>
+      <i></i>
+      <a href="https://kaim1688.github.io/Night-shift-allowance/" target="_blank" rel="noopener noreferrer" title="三花貓小站（夜點費填表器，另開分頁）" aria-label="三花貓小站，夜點費填表器，另開分頁"><svg viewBox="0 0 24 24" aria-hidden="true" ><path d="M3 12 4 3l6 4h4l6-4 1 9c3 11-21 11-18 0ZM8 12v1m8-1v1m-5 2h2m-1 0v1m-2 1 2-1 2 1M1 14l4 1m14 0 4-1"/></svg>夜點費填表器<svg viewBox="0 0 24 24" aria-hidden="true" class="external"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </nav>
+  </main>
+  <div class="touch-layer">
+    <button id="pet-cat" title="和橘貓打招呼" aria-label="和橘貓打招呼"></button>
+    <span id="bubble" aria-hidden="true">喵，今天也辛苦了。</span>
+    <button class="wonder" data-action="tree" title="輕搖櫻枝" aria-label="輕搖櫻枝，喚起花吹雪"></button>
+    <button class="wonder" data-action="moon" title="向月亮許願" aria-label="向月亮許願，喚來流星"></button>
+    <button class="wonder" data-action="island" title="喚醒浮島，接著點站牌" aria-label="喚醒浮島，五秒內點站牌可召喚星河夢境號"></button>
+    <button class="wonder" data-action="lantern" title="搖一搖燈籠" aria-label="搖一搖燈籠"></button>
+    <button class="wonder" data-action="flowers" title="輕觸花叢" aria-label="輕觸花叢，喚起光舞"></button>
+  </div>
+  <footer>
+    <div><svg viewBox="0 0 24 24" aria-hidden="true" ><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6"/></svg><span id="announcement" role="status" aria-live="polite">班表僅在本機處理，不會上傳。</span></div>
+    <span>Ver. 3.1.0</span>
+  </footer>
+  <svg id="handoff-file" viewBox="0 0 32 40" aria-hidden="true"><path d="M3 2h19l7 7v29H3z"/><path d="M21 2v9h8M9 18h14M9 24h14M9 30h10"/></svg>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form method="dialog">
+      <h2 id="settings-title">畫面設定</h2>
+      <button class="close" aria-label="關閉設定"><svg viewBox="0 0 24 24" aria-hidden="true" ><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+      <fieldset><legend>場景畫質</legend>
+        <label><input type="radio" name="quality" value="epic"><b>Epic</b> 立體列車、視差與花吹雪</label>
+        <label><input type="radio" name="quality" value="balanced"><b>Balanced</b> 立體列車、微風與流螢</label>
+        <label><input type="radio" name="quality" value="lite"><b>Lite</b> 靜態風景，點按才播放</label>
+      </fieldset>
+      <label class="font">工作台文字大小<select id="copy-size" aria-label="工作台文字大小"><option>12</option><option>13</option><option>14</option></select></label>
+      <p id="motion-note"></p>
+      <button class="done">返回月台</button>
+    </form>
+  </dialog>
 </div></template>
   <noscript>請啟用 JavaScript，才能在本機讀取班表與計算。</noscript>
   <div id="workbench" hidden>
   <div id="export-receipt" class="export-receipt" role="status" aria-live="polite" hidden><svg viewBox="0 0 160 90" shape-rendering="crispEdges" aria-hidden="true"><path fill="#f7f2e5" stroke="#b6aa8e" d="M87 6h62v77H87z"/><path fill="#a8bc8d" d="M97 17h42v4H97zm0 10h35v4H97z"/><g class="receipt-seal" fill="none" stroke="#ad512e" stroke-width="3"><path d="M100 43h35v27h-35zM107 56l7 7 13-13"/></g><path fill="#e6a442" d="M7 14h13v10h28V14h13v43H7z"/><path fill="#f4bf5b" d="M12 28h44v30H12z"/><path fill="#493a2b" d="M20 37h5v5h-5zm23 0h5v5h-5z"/><path fill="#fff0c7" d="M26 47h17v10H26z"/><path fill="#a95838" d="M32 47h5v4h-5z"/><g class="receipt-paw"><path fill="#e6a442" d="M47 48h43v11H47z"/><path fill="#8b7657" d="M84 32h13v23H84zM78 55h25v7H78z"/></g></svg><strong>報表已產生</strong></div>
-  <header class="topbar"><a class="brand" href="./" aria-label="計算器首頁"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="7" y="3" width="18" height="22" rx="5"/><path d="M7 15h18M16 4v11M10 25l-3 5m15-5 3 5M9 28h14"/><circle cx="11" cy="20" r="1"/><circle cx="21" cy="20" r="1"/></svg><span>橘貓小站 <small>／ 班表工作台</small></span></a><div class="topbar-actions"><button id="back-home" type="button">返回入口</button><span class="local-tag">本機處理 · 資料不外傳</span><label class="font-control" for="font-size">文字大小<select id="font-size"><option value="12">12</option><option value="13">13</option><option value="14" selected>14</option></select></label><button id="motion-toggle" type="button" aria-pressed="true">動畫：開</button><button id="theme-toggle" type="button">切換暗色</button></div></header>
+  <header class="topbar"><button class="brand" type="button" aria-label="橘貓小站首頁"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="7" y="3" width="18" height="22" rx="5"/><path d="M7 15h18M16 4v11M10 25l-3 5m15-5 3 5M9 28h14"/><circle cx="11" cy="20" r="1"/><circle cx="21" cy="20" r="1"/></svg><span>班表工作台</span></button><button id="back-home" type="button">返回月台</button><div class="topbar-actions"><span class="local-tag">本機處理 · 資料不外傳</span><label class="font-control" for="font-size">文字大小<select id="font-size"><option value="12">12</option><option value="13">13</option><option value="14" selected>14</option></select></label><button id="motion-toggle" type="button" aria-pressed="true">動畫：開</button><button id="theme-toggle" type="button">切換暗色</button></div></header>
   <main>
-    <div class="page-title"><div class="title-copy"><h1>台鐵班表加班時數計算器</h1><p>三班制與常日班替班，逐日核對每一筆時數。</p></div><div class="rail-panel"><span class="version">MVP 0.5.2 · 線上版</span><div class="rail-track"><svg id="rail-art" viewBox="0 0 640 110" preserveAspectRatio="none" aria-hidden="true" focusable="false"><g class="rail-lines"><path d="M16 38H624M16 72H624M180 72H232Q250 72 264 58L270 52Q284 38 302 38"/><circle cx="72" cy="38" r="5"/><circle cx="352" cy="38" r="5"/><circle cx="568" cy="38" r="5"/><circle cx="144" cy="72" r="4"/><circle cx="456" cy="72" r="4"/></g>
+    <div class="page-title"><div class="title-copy"><h1>台鐵班表加班時數計算器</h1><p>三班制・常日班替班</p></div><div class="rail-panel"><span class="version">Ver. 3.1.0</span><div class="rail-track"><svg id="rail-art" viewBox="0 0 640 110" preserveAspectRatio="none" aria-hidden="true" focusable="false"><g class="rail-lines"><path d="M16 38H624M16 72H624M180 72H232Q250 72 264 58L270 52Q284 38 302 38"/><circle cx="72" cy="38" r="5"/><circle cx="352" cy="38" r="5"/><circle cx="568" cy="38" r="5"/><circle cx="144" cy="72" r="4"/><circle cx="456" cy="72" r="4"/></g>
     </svg><div class="rail-cat"><button id="cat-greeting" class="cat-button" type="button" aria-label="讓小貓綻放彩色光點"><svg viewBox="-34 0 72 48" aria-hidden="true" focusable="false">      <g transform="translate(0 38)">
         <g class="cat-far"><g transform="translate(-8 -11)"><path class="cat-leg cat-step-back" d="M0 0L-2 9H1"/></g><g transform="translate(12 -11)"><path class="cat-leg cat-step-front" d="M0 0L-2 9H1"/></g></g>
         <g transform="translate(-15 -18)"><path class="cat-tail" d="M0 0C-14-3-14-17-9-20C-5-23-2-18-5-15"/></g>
@@ -148,7 +142,7 @@
       <section class="results" aria-labelledby="results-title">
         <div class="section-head"><div><h2 id="results-title">全體員工統計</h2><p id="result-caption">匯入後可查看各級距時數與待核對事項。</p></div><div class="report-actions"><button id="print-summary" type="button" disabled>列印統計表</button><button id="export" type="button" disabled>匯出 Excel</button></div></div>
         <div id="message" role="status" aria-live="polite"></div>
-        <div id="empty" class="empty"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect x="10" y="8" width="44" height="48" rx="3"/><path d="M10 22h44M10 34h44M10 46h44M26 22v34M40 22v34"/></svg><h3>帶入班表，自動算好全部人員</h3><p>選擇本月 Excel 即開始計算。<br>只有缺少資料或有疑義時，才需要進一步處理。</p><p class="help">還沒有正式檔案？使用「載入合成範例」演練流程。</p></div>
+        <div id="empty" class="empty"><div class="ledger" aria-hidden="true"></div><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect x="10" y="8" width="44" height="48" rx="3"/><path d="M10 22h44M10 34h44M10 46h44M26 22v34M40 22v34"/></svg><h3>等候本月班表</h3><p>匯入 Excel 後，這裡會顯示全體統計與逐日明細。</p></div>
         <div id="report" hidden>
           <dl class="dashboard" aria-label="本月計算概況">
             <div class="metric"><dt>計算人數</dt><dd><strong id="metric-people">0</strong><span>人</span></dd><dd class="metric-note">三班制與常日班替班</dd></div>
@@ -177,3 +171,5 @@
   </div>
   <section id="print-report" aria-label="列印報表"></section>
 </body></html>
+
+
