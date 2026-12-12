@@ -1,5 +1,6 @@
-import {createRailway,drawTicket,trains} from './railway.js?v=a4e4291cfa1b';
-import {createSeasons,scenes} from './seasons.js?v=a4e4291cfa1b';
+import {createRailway,drawTicket,trains} from './railway.js?v=728a239d4215';
+import {createSeasons,scenes} from './seasons.js?v=728a239d4215';
+import {createLandscape,createScarfMotion} from './scarf.js?v=728a239d4215';
 
 // The world never reads the workbook. Canvas positions are mapped from the artwork,
 // including its crop, CSS parallax, mobile framing and tablet layout.
@@ -28,7 +29,9 @@ export function initWorld(host, page, $) {
     size.dispatchEvent(new Event('change'));
   };
   $('settings').onclose=()=>{sync();$('preferences').focus();};
-  const frame=page.querySelector('.vista'),layers=page.querySelectorAll('.landscape');
+  const frame=page.querySelector('.vista');
+  const layers=[...page.querySelectorAll('.landscape')].map(createLandscape);
+  const scarf=createScarfMotion();
   const canvas=$('air'),ctx=canvas.getContext('2d');
   const railway=createRailway(),weather=createSeasons();
   const mouse=matchMedia('(pointer:fine)');
@@ -44,6 +47,7 @@ export function initWorld(host, page, $) {
     const rect=frame.getBoundingClientRect(),parent=page.getBoundingClientRect();
     if(!parent.width||!rect.width)return;
     view=wide.matches?scenes.wide:scenes.tall;
+    for(const layer of layers)layer.fit(view);
     area={left:rect.left-parent.left,top:rect.top-parent.top,sx:rect.width/view.w,sy:rect.height/view.h};
     const layer=touch.getBoundingClientRect(),sign=$('station-sign').getBoundingClientRect();
     page.style.setProperty('--scene-height',rect.height+'px');
@@ -94,12 +98,10 @@ export function initWorld(host, page, $) {
     host.dataset.quality=quality;
     const target=night?'moon':'dawn';
     if(scene!==target){
-      if(!scene)layers[0].classList.add(target);
-      else {
-        const top=!layers[0].classList.contains(target);
-        if(top)layers[1].classList.add(target);
-        page.classList.toggle('reveal',top);
-      }
+      if(!scene)layers[0].theme=target;
+      const top=layers[0].theme!==target;
+      if(top)layers[1].theme=target;
+      page.classList.toggle('reveal',top);
       scene=target;
       skyUntil=0;
     }
@@ -136,6 +138,10 @@ export function initWorld(host, page, $) {
     ctx.scale(area.sx,area.sy);
     const wind=weather.advance(dt);
     const train=railway.draw(ctx,view===scenes.tall,night,lite,now,wind);
+    if(!lite){
+      const pose=scarf.advance(dt,wind,train?.pass||0);
+      for(const layer of layers)if(layer.theme===scene)layer.paint(pose);
+    }
     if(train)page.style.setProperty('--draft',train.pass.toFixed(2));
     const bell=weather.draw(ctx,dt,wind,train);
     ctx.restore();

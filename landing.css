@@ -21,9 +21,9 @@ h1,h2,p{margin:0}
 .vista,.touch-layer{position:absolute;left:50%;top:50%;width:max(100%,173svh);height:max(100%,55vw);transform:translate(-50%,-50%);pointer-events:none}
 .vista{z-index:-4;transform:translate(calc(-50% + var(--px,0px)),calc(-50% + var(--py,0px))) scale(1.012)}
 .landscape,.wash,#air,.rim{position:absolute;inset:0;pointer-events:none}
-.landscape{background:center/100% 100% no-repeat}
-.dawn{background-image:url(assets/dawn.webp)}
-.moon{background-image:url(assets/moon.webp)}
+.landscape img{display:block;width:100%;height:100%}
+.scarf{position:absolute;pointer-events:none}
+.no-motion .scarf,:host([data-quality=lite]) .scarf{display:none}
 .after{opacity:0;transition:opacity 1.65s cubic-bezier(.45,0,.24,1)}
 .reveal .after{opacity:1}
 .wash{z-index:-3;background:radial-gradient(ellipse 28% 35% at 21% 60%,#fffbf3 10%,#fffaf1b5 49%,transparent),linear-gradient(0deg,#140f0ac9,transparent 12%)}
@@ -124,8 +124,6 @@ dialog input{accent-color:#b3672a;width:17px;height:17px;flex:none}
 @media(max-aspect-ratio: 11/10){
   .landing-page{padding:0 0 58px;display:flex;flex-direction:column;justify-content:center}
   .vista,.touch-layer{width:max(100%,45svh);height:max(100%,min(221vw,145svh));top:0;left:50%;transform:translate(-50%,min(0px,calc((100svh - 100%)*.31)))}
-  .dawn{background-image:url(assets/dawn-tall.webp)}
-  .moon{background-image:url(assets/moon-tall.webp)}
   .eyes{background-image:url(assets/blink-tall.webp);left:53.74%;top:18.29%;width:15.7%;height:3.64%;mask-image:radial-gradient(ellipse 20% 34% at 27% 42%,black 55%,transparent),radial-gradient(ellipse 21% 36% at 71% 56%,black 55%,transparent)}
   .lamp{left:38%;top:32%;width:15%}
   .mist{left:-8%;top:18%;width:48%;height:3%}
@@ -183,8 +181,6 @@ dialog input{accent-color:#b3672a;width:17px;height:17px;flex:none}
 @media (min-aspect-ratio: 2/3) and (max-aspect-ratio:11/10) {
   .vista,.touch-layer{width:max(112%,99svh);height:auto;aspect-ratio:1672/941;top:0;transform:translate(-54%,0)}
   .vista{mask-image:linear-gradient(black 77%,transparent)}
-  .dawn{background-image:url(assets/dawn.webp)}
-  .moon{background-image:url(assets/moon.webp)}
   .eyes{background-image:url(assets/blink.webp);left:66.986%;top:36.98%;width:10.048%;height:8.927%;mask-image:radial-gradient(ellipse 20% 36% at 25% 43%,black 55%,transparent),radial-gradient(ellipse 20% 37% at 71% 56%,black 55%,transparent)}
   #pet-cat{left:64%;top:30%;width:21%;height:52%}
   .lamp{width:9%;left:56.6%;top:70%}
