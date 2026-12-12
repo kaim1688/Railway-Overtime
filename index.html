@@ -5,15 +5,15 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>橘貓小站｜台鐵班表加班時數計算器</title>
   <meta name="description" content="本機 Excel 班表核對與加班時數試算工具">
-  <link rel="icon" href="assets/seal.svg"><link rel="preload" as="style" href="landing.css?v=a4e4291cfa1b"><script src="js/theme.js?v=a4e4291cfa1b"></script>
-  <link rel="stylesheet" href="styles.css?v=a4e4291cfa1b">
+  <link rel="icon" href="assets/seal.svg"><link rel="preload" as="style" href="landing.css?v=728a239d4215"><script src="js/theme.js?v=728a239d4215"></script>
+  <link rel="stylesheet" href="styles.css?v=728a239d4215">
   <script src="vendor/xlsx.full.min.js" defer></script>
-  <script type="module" src="js/app.js?v=a4e4291cfa1b"></script>
+  <script type="module" src="js/app.js?v=728a239d4215"></script>
 </head>
 <body>
   <div id="landing"></div>
   <template id="landing-template">
-<link rel="stylesheet" href="landing.css?v=a4e4291cfa1b">
+<link rel="stylesheet" href="landing.css?v=728a239d4215">
 <div class="landing-page">
   <div class="vista" aria-hidden="true">
     <div class="landscape"></div>
@@ -76,7 +76,7 @@
   </div>
   <footer>
     <div><svg viewBox="0 0 24 24" aria-hidden="true" ><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6"/></svg><span id="announcement" role="status" aria-live="polite">班表僅在本機處理，不會上傳。</span></div>
-    <span>Ver. 3.1.0</span>
+    <span>Ver. 3.1.1</span>
   </footer>
   <svg id="handoff-file" viewBox="0 0 32 40" aria-hidden="true"><path d="M3 2h19l7 7v29H3z"/><path d="M21 2v9h8M9 18h14M9 24h14M9 30h10"/></svg>
   <dialog id="settings" aria-labelledby="settings-title">
@@ -99,7 +99,7 @@
   <div id="export-receipt" class="export-receipt" role="status" aria-live="polite" hidden><svg viewBox="0 0 160 90" shape-rendering="crispEdges" aria-hidden="true"><path fill="#f7f2e5" stroke="#b6aa8e" d="M87 6h62v77H87z"/><path fill="#a8bc8d" d="M97 17h42v4H97zm0 10h35v4H97z"/><g class="receipt-seal" fill="none" stroke="#ad512e" stroke-width="3"><path d="M100 43h35v27h-35zM107 56l7 7 13-13"/></g><path fill="#e6a442" d="M7 14h13v10h28V14h13v43H7z"/><path fill="#f4bf5b" d="M12 28h44v30H12z"/><path fill="#493a2b" d="M20 37h5v5h-5zm23 0h5v5h-5z"/><path fill="#fff0c7" d="M26 47h17v10H26z"/><path fill="#a95838" d="M32 47h5v4h-5z"/><g class="receipt-paw"><path fill="#e6a442" d="M47 48h43v11H47z"/><path fill="#8b7657" d="M84 32h13v23H84zM78 55h25v7H78z"/></g></svg><strong>報表已產生</strong></div>
   <header class="topbar"><button class="brand" type="button" aria-label="橘貓小站首頁"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="7" y="3" width="18" height="22" rx="5"/><path d="M7 15h18M16 4v11M10 25l-3 5m15-5 3 5M9 28h14"/><circle cx="11" cy="20" r="1"/><circle cx="21" cy="20" r="1"/></svg><span>班表工作台</span></button><button id="back-home" type="button">返回月台</button><div class="topbar-actions"><span class="local-tag">本機處理 · 資料不外傳</span><label class="font-control" for="font-size">文字大小<select id="font-size"><option value="12">12</option><option value="13">13</option><option value="14" selected>14</option></select></label><button id="motion-toggle" type="button" aria-pressed="true">動畫：開</button><button id="theme-toggle" type="button">切換暗色</button></div></header>
   <main>
-    <div class="page-title"><div class="title-copy"><h1>台鐵班表加班時數計算器</h1><p>三班制・常日班替班</p></div><div class="rail-panel"><span class="version">Ver. 3.1.0</span><div class="rail-track"><svg id="rail-art" viewBox="0 0 640 110" preserveAspectRatio="none" aria-hidden="true" focusable="false"><g class="rail-lines"><path d="M16 38H624M16 72H624M180 72H232Q250 72 264 58L270 52Q284 38 302 38"/><circle cx="72" cy="38" r="5"/><circle cx="352" cy="38" r="5"/><circle cx="568" cy="38" r="5"/><circle cx="144" cy="72" r="4"/><circle cx="456" cy="72" r="4"/></g>
+    <div class="page-title"><div class="title-copy"><h1>台鐵班表加班時數計算器</h1><p>三班制・常日班替班</p></div><div class="rail-panel"><span class="version">Ver. 3.1.1</span><div class="rail-track"><svg id="rail-art" viewBox="0 0 640 110" preserveAspectRatio="none" aria-hidden="true" focusable="false"><g class="rail-lines"><path d="M16 38H624M16 72H624M180 72H232Q250 72 264 58L270 52Q284 38 302 38"/><circle cx="72" cy="38" r="5"/><circle cx="352" cy="38" r="5"/><circle cx="568" cy="38" r="5"/><circle cx="144" cy="72" r="4"/><circle cx="456" cy="72" r="4"/></g>
     </svg><div class="rail-cat"><button id="cat-greeting" class="cat-button" type="button" aria-label="讓小貓綻放彩色光點"><svg viewBox="-34 0 72 48" aria-hidden="true" focusable="false">      <g transform="translate(0 38)">
         <g class="cat-far"><g transform="translate(-8 -11)"><path class="cat-leg cat-step-back" d="M0 0L-2 9H1"/></g><g transform="translate(12 -11)"><path class="cat-leg cat-step-front" d="M0 0L-2 9H1"/></g></g>
         <g transform="translate(-15 -18)"><path class="cat-tail" d="M0 0C-14-3-14-17-9-20C-5-23-2-18-5-15"/></g>

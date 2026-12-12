@@ -1,4 +1,4 @@
-export const RULE_VERSION = '使用者規則草稿 v1.14（2026-11-21）/ 橘貓小站 3.1.0';
+export const RULE_VERSION = '使用者規則草稿 v1.14（2026-11-21）/ 橘貓小站 3.1.1';
 export const TYPHOON_DATES = ['2026-10-23','2026-10-24'];
 export const TYPHOON_KEYS = ['typhoon08','typhoonOver','typhoonRest02','typhoonRest38','typhoonRest912','typhoonHoliday08','typhoonHolidayOver'];
 export const TYPHOON_LABELS = ['天災出勤0–8H（1倍）','天災出勤9H以後（2倍）','天災休息日出勤2／6／3H（1.34／1.67／2.67倍）','天災出勤（假日）0–8H（1倍）','天災出勤（假日）9H以後（2倍）'];
@@ -13,7 +13,7 @@ export function sumTyphoonHours(items) {
 }
 export const STARRED_ATTENDANCE_DATE = '2026-11-28';
 export const STARRED_ATTENDANCE_RULE = '2026/11/28 使用者確認：三班制 *日／*夜、常日班帶 * 替日班計國定出勤 8／2／1H；帶 * 的已知 8 小時班計國定出勤 8H，不另加普通延時，三班制例／休計國定例／休8H；常日例休及其他未出勤0H，不觸發公休轉移。';
-export { DEFAULT_HOLIDAYS } from './holidays.js?v=a4e4291cfa1b';
+export { DEFAULT_HOLIDAYS } from './holidays.js?v=728a239d4215';
 export const REGIMES = {threeShift:'三班制', regular:'常日班替班'};
 export const RELIEF_SHIFTS = ['日轍','日剪','日售','日運','日調','日號','日售領','夜轍','夜剪','夜售','夜運','夜調'];
 export const EIGHT_HOUR_SHIFTS = ['常日售','晚常剪','晚常售','A售','B售','晚A售','早B售','A剪','B剪','晚A剪','早B剪','S','晚S','晚AS','早BS'];

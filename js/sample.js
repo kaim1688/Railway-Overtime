@@ -1,4 +1,4 @@
-import { datesInMonth } from './rules.js?v=a4e4291cfa1b';
+import { datesInMonth } from './rules.js?v=728a239d4215';
 export function templateRows(month) {
   return [['姓名','員工編號',...datesInMonth(month)],['請填員工姓名','',...datesInMonth(month).map(()=>'')]];
 }

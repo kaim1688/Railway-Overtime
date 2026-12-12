@@ -1,17 +1,35 @@
-import {clamp,smooth,halo,TAU} from './railway.js?v=a4e4291cfa1b';
+import {clamp,smooth,halo,TAU} from './railway.js?v=728a239d4215';
 
 const rand=Math.random;
 const sin=Math.sin,cos=Math.cos;
 export const scenes={
   wide:{w:1672,h:941,floor:932,cat:[1200,438],tree:[377,99],moon:[575,176],
-    island:[810,219],lantern:[1287,196],flowers:[140,845],oil:[1020,661],scarf:[1500,567],
+    island:[810,219],lantern:[1287,196],flowers:[140,845],oil:[1020,661],
     streams:[[772,228,78],[820,220,152],[830,224,118],[857,223,124],[708,293,66]],
     gardens:[[.13,.86],[.87,.91],[.39,.61],[.546,.456],[.972,.74],[.52,.77]]},
   tall:{w:841,h:1870,floor:795,cat:[520,402],tree:[330,141],moon:[180,204],
-    island:[259,294],lantern:[591,226],flowers:[769,710],oil:[383,589],scarf:[728,509],
+    island:[259,294],lantern:[591,226],flowers:[769,710],oil:[383,589],
     streams:[[224,305,67],[259,299,118],[269,301,112],[285,303,76],[169,316,59]],
     gardens:[[.13,.76],[.89,.89],[.11,.56],[.44,.47],[.96,.71],[.38,.88]]}
 };
+
+// Keep the motion and the colours, but leave more space between lights at night.
+const nightDensity = 0.8;
+export function particleCounts(view, night, quality) {
+  const lite = quality === 'lite';
+  const epic = quality === 'epic';
+  const screenScale = view === scenes.tall ? 0.68 : 1;
+  const ambient = lite ? 0 : Math.round(screenScale * (epic ? 62 : 33));
+  const flowerLights = lite ? 7 : epic ? 46 : 23;
+  const density = night ? nightDensity : 1;
+  return {
+    flakes: night ? Math.round(Math.round(ambient / 2) * density) : ambient,
+    fireflies: night ? Math.round(ambient * density) : 0,
+    flowerLights: Math.round(flowerLights * density),
+    wakeInterval: (epic ? 0.064 : 0.095) / density
+  };
+}
+
 export function eventGain(time,start,duration){
   const k=clamp((time-start)/duration);
   return smooth(k*5)*smooth((1-k)*3);
@@ -39,7 +57,7 @@ export function createSeasons(){
   const spark=new Path2D('M0 -8Q1 -1 6 0Q1 1 0 8Q-1 1 -6 0Q-1 -1 0 -8');
   const colors=['#ffd760','#d6fe76','#78e4ff','#fff4cb'];
   let scene,points,night,epic,lite,wind=0,windTarget=0,shift=0,next,clock=0;
-  let flakes=[],flies=[],rays=[],pulse={},pointer=null,dance=[],lastWake=0;
+  let counts,flakes=[],flies=[],rays=[],pulse={},pointer=null,dance=[],lastWake=0;
   function seed(initial=false){
     const z=rand(),a=rand()*TAU;
     return {x:rand()*scene.w,y:initial?rand()*scene.floor:-28,z,a,spin:(rand()-.5)*3,
@@ -54,9 +72,9 @@ export function createSeasons(){
     points=targets;
     if(scene===view&&night===dark&&epic===(quality==='epic')&&lite===(quality==='lite'))return;
     scene=view;night=dark;epic=quality==='epic';lite=quality==='lite';
-    const count=Math.round((scene===scenes.tall ? .68 : 1)*(epic?62:33));
-    flakes=Array.from({length:lite?0:night?Math.round(count*.5):count},()=>seed(true));
-    flies=Array.from({length:night&&!lite?count:0},(_,i)=>fly(i));
+    counts=particleCounts(view,night,quality);
+    flakes=Array.from({length:counts.flakes},()=>seed(true));
+    flies=Array.from({length:counts.fireflies},(_,i)=>fly(i));
     next=clock+60+rand()*60;pulse={};rays=[];pointer=null;wind=0;shift=0;dance=[];
   }
   function when(name){return clock-(pulse[name]??-100);}
@@ -74,7 +92,7 @@ export function createSeasons(){
       }
     }
     if(name==='flowers'){
-      dance=Array.from({length:lite?7:epic?46:23},(_,i)=>({...fly(i),i}));
+      dance=Array.from({length:counts.flowerLights},(_,i)=>fly(i));
     }
     if(name==='cat'){
       rays=Array.from({length:10},(_,i)=>({a:i*TAU/10+rand()*.15,v:.7+rand()*.6}));
@@ -91,9 +109,9 @@ export function createSeasons(){
     wind+=(windTarget-wind)*(1-Math.exp(-dt*.86));
     return wind+.14*sin(clock*.73)+1.85*eventGain(when('tree'),0,5);
   }
-  function wake(train,dt){
+  function wake(train){
     if(!train||train.pass<.08||train.y>scene.floor+80){lastWake=0;return;}
-    if(clock-lastWake<(epic ? .064 : .095))return;
+    if(clock-lastWake<counts.wakeInterval)return;
     lastWake=clock;
     for(let i=0;i<(lite?1:night?2:3);i++){
       const p=seed(),side=rand()<.5?-1:1;
@@ -207,25 +225,9 @@ export function createSeasons(){
       ctx.restore();
     }
   }
-  function tassels(ctx,gust){
-    const phone=scene===scenes.tall;
-    ctx.save();ctx.translate(...scene.scarf);
-    if(phone)ctx.scale(.75,.75);
-    ctx.lineCap='round';
-    for(let i=0;i<12;i++){
-      const t=i/11,x=1-21*t*t,y=73*t-42;
-      const offset=gust*6+4*sin(clock*3+t*5);
-      ctx.beginPath();ctx.moveTo(x,y);
-      ctx.bezierCurveTo(x+14,y+6,x+13+offset*.6,y+14,x+8+offset,y+21+sin(clock*3+t)*4);
-      ctx.strokeStyle=night?'#122638':'#173f42';ctx.lineWidth=2.9;ctx.stroke();
-      ctx.strokeStyle=i%3?'#517671':'#d4a962';ctx.lineWidth=1;ctx.stroke();
-    }
-    ctx.restore();
-  }
   function draw(ctx,dt,breeze,train) {
     sky(ctx);
-    if(!lite)tassels(ctx,breeze+(train?.pass||0)*1.8);
-    wake(train,dt);
+    wake(train);
     if(night)swarm(ctx,dt,train,breeze);
     festival(ctx);
     for(const p of flakes)drift(ctx,p,dt,breeze,train);
