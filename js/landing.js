@@ -1,3 +1,5 @@
+import {initWorld} from './world.js?v=a4e4291cfa1b';
+
 export function waitForPresentation(ms, signal) {
   if (signal.aborted) return Promise.resolve();
   return new Promise(resolve => {
@@ -20,6 +22,7 @@ export function initLanding({importFile, hasReport}) {
   const workbench = document.getElementById('workbench');
   const appearance = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const world = initWorld(host, page, $);
   let busy = false;
   let presentation = null;
   let petTimer = null;
@@ -45,13 +48,15 @@ export function initLanding({importFile, hasReport}) {
     $('pet-cat').disabled = busy || !$('error').hidden || page.classList.contains('confused') || page.classList.contains('offering');
     $('pet-cat').setAttribute('aria-busy',String(petTimer !== null));
     $('station-sign').disabled = $('pet-cat').disabled;
+    for (const target of page.querySelectorAll('.wonder')) target.disabled = $('pet-cat').disabled;
     $('station-sign').setAttribute('aria-busy',String(trainTimer !== null));
     resetIdle();
   }
   function stopTrain() {
     if (trainTimer === null) return;
     clearTimeout(trainTimer);trainTimer = null;
-    page.classList.remove('train-running');
+    world.stop();
+    page.classList.remove('train-running','greeting');
     if (!busy && $('error').hidden && !page.classList.contains('offering')) {
       $('bubble').textContent = '喵，今天也辛苦了。';
       $('announcement').textContent = '班表僅在本機處理，不會上傳。';
@@ -62,17 +67,19 @@ export function initLanding({importFile, hasReport}) {
     if ($('station-sign').disabled || trainTimer !== null) return;
     stopPet();
     const motion = appearance.dataset.motion === 'on' && !reduced.matches;
-    $('bubble').textContent = motion ? '喵，小火車來了！' : '喵，陪你等車。';
-    $('announcement').textContent = motion ? '小火車經過橘貓小站。' : '橘貓陪你等車。';
+    const name = motion ? world.depart() : '';
+    $('bubble').textContent = motion ? `喵，${name}來了！` : '喵，陪你等車。';
+    $('announcement').textContent = motion ? `${name}經過橘貓小站。` : '橘貓陪你等車。';
     page.classList.toggle('train-running',motion);
-    trainTimer = setTimeout(stopTrain,2100);
+    page.classList.toggle('greeting',!motion);
+    trainTimer = setTimeout(stopTrain,motion ? 9600 : 2000);
     updatePetControl();
   });
   function stopPet() {
     if (petTimer === null) return;
     clearTimeout(petTimer);
     petTimer = null;
-    page.classList.remove('petting');
+    page.classList.remove('petting','greeting');
     if (!busy && $('error').hidden && !page.classList.contains('offering')) {
       $('bubble').textContent = '喵，今天也辛苦了。';
       $('announcement').textContent = '班表僅在本機處理，不會上傳。';
@@ -83,31 +90,38 @@ export function initLanding({importFile, hasReport}) {
     if ($('pet-cat').disabled || petTimer !== null) return;
     stopTrain();
     const motion = appearance.dataset.motion === 'on' && !reduced.matches;
-    $('bubble').textContent = '喵，休息一下。';
-    $('announcement').textContent = motion ? '橘貓伸了個懶腰。喵，休息一下。' : '喵，休息一下。';
+    const greetings = ['喵，休息一下。','呼嚕，陪你等車。',appearance.dataset.theme === 'dark' ? '看，月亮出來了！' : '喵，花落在鬍鬚上了。'];
+    const line = motion ? greetings[Math.floor(Math.random()*greetings.length)] : greetings[0];
+    $('bubble').textContent = line;
+    $('announcement').textContent = motion ? '橘貓瞇起眼睛。' + line : line;
+    page.classList.add('greeting');
+    world.greet();
     page.classList.toggle('petting',motion);
     petTimer = setTimeout(stopPet,motion ? 1100 : 2000);
     updatePetControl();
   });
   root.addEventListener('keydown',event=>{if(event.key==='Escape'){stopPet();stopTrain();}});
+  $('preferences').addEventListener('click',()=>{stopPet();stopTrain();},{capture:true});
 
   function syncAppearance() {
     const dark = appearance.dataset.theme === 'dark';
     const motion = appearance.dataset.motion === 'on';
     host.dataset.theme = dark ? 'dark' : 'light';
-    $('theme-label').textContent = dark ? '淺色' : '深色';
-    $('theme').setAttribute('aria-label', dark ? '切換淺色模式' : '切換深色模式');
+    $('chapter').textContent = dark ? '月落無塵' : '花間一夢';
+    $('theme').title = dark ? '切換日景' : '切換夜景';
+    $('theme').setAttribute('aria-label', $('theme').title);
     $('theme').setAttribute('aria-pressed', String(dark));
-    $('motion').textContent = reduced.matches ? '靜態' : motion ? '動畫開' : '動畫關';
     $('motion').setAttribute('aria-pressed', String(motion));
     $('motion').setAttribute('aria-label', reduced.matches ? '已依系統設定減少動畫' : motion ? '關閉動畫' : '啟用動畫');
     $('motion').disabled = reduced.matches;
+    $('motion').title = $('motion').getAttribute('aria-label');
     page.classList.toggle('no-motion', !motion);
     if (!motion) { presentation?.abort(); stopPet(); stopTrain(); }
     pauseMotion();
   }
   function pauseMotion() {
     page.classList.toggle('paused', document.hidden || host.hidden);
+    world.sync();
     if (document.hidden || host.hidden) {stopPet();stopTrain();}
     resetIdle();
   }
@@ -116,6 +130,7 @@ export function initLanding({importFile, hasReport}) {
   syncAppearance();
   $('theme').addEventListener('click',()=>document.getElementById('theme-toggle').click());
   $('motion').addEventListener('click',()=>document.getElementById('motion-toggle').click());
+  reduced.addEventListener('change',syncAppearance);
 
   function openWorkbench() {
     host.hidden = true;
@@ -124,9 +139,10 @@ export function initLanding({importFile, hasReport}) {
     pauseMotion();
     const target = hasReport() ? document.getElementById('results-title') : document.querySelector('#setup-fold summary');
     if (!hasReport()) document.getElementById('setup-fold').open = true;
-    target.setAttribute('tabindex','-1');
+    if (target.tagName !== 'SUMMARY') target.setAttribute('tabindex','-1');
     target.focus({preventScroll:true});
-    target.scrollIntoView({block:'start'});
+    if(hasReport() && matchMedia('(max-width:720px)').matches) target.scrollIntoView({block:'start'});
+    else window.scrollTo(0,0);
   }
   document.getElementById('back-home').addEventListener('click',()=>{
     workbench.hidden = true;
@@ -136,6 +152,7 @@ export function initLanding({importFile, hasReport}) {
     $('choose').focus({preventScroll:true});
     window.scrollTo(0,0);
   });
+  document.querySelector('.topbar .brand').addEventListener('click',()=>document.getElementById('back-home').click());
   $('open-workbench').addEventListener('click',openWorkbench);
   $('choose').addEventListener('click',()=>$('file').click());
 
@@ -228,7 +245,7 @@ export function initLanding({importFile, hasReport}) {
   host.addEventListener('dragover',e=>e.preventDefault());
   host.addEventListener('drop',e=>{e.preventDefault();clearOffering();});
   window.addEventListener('dragend',clearOffering);
-  window.addEventListener('blur',clearOffering);
+  window.addEventListener('blur',()=>{if(depth)clearOffering();});
   drop.addEventListener('dragenter',e=>{
     e.preventDefault();
     if (busy || !Array.from(e.dataTransfer?.types || []).includes('Files')) return;
@@ -248,3 +265,4 @@ export function initLanding({importFile, hasReport}) {
     process(e.dataTransfer.files[0]);
   });
 }
+
