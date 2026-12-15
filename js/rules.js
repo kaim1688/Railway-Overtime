@@ -1,4 +1,4 @@
-export const RULE_VERSION = '使用者規則草稿 v1.14（2026-11-21）/ 橘貓小站 3.1.1';
+export const RULE_VERSION = '使用者規則草稿 v1.15（2026-12-15）/ 橘貓小站 3.1.2';
 export const TYPHOON_DATES = ['2026-10-23','2026-10-24'];
 export const TYPHOON_KEYS = ['typhoon08','typhoonOver','typhoonRest02','typhoonRest38','typhoonRest912','typhoonHoliday08','typhoonHolidayOver'];
 export const TYPHOON_LABELS = ['天災出勤0–8H（1倍）','天災出勤9H以後（2倍）','天災休息日出勤2／6／3H（1.34／1.67／2.67倍）','天災出勤（假日）0–8H（1倍）','天災出勤（假日）9H以後（2倍）'];
@@ -13,10 +13,10 @@ export function sumTyphoonHours(items) {
 }
 export const STARRED_ATTENDANCE_DATE = '2026-11-28';
 export const STARRED_ATTENDANCE_RULE = '2026/11/28 使用者確認：三班制 *日／*夜、常日班帶 * 替日班計國定出勤 8／2／1H；帶 * 的已知 8 小時班計國定出勤 8H，不另加普通延時，三班制例／休計國定例／休8H；常日例休及其他未出勤0H，不觸發公休轉移。';
-export { DEFAULT_HOLIDAYS } from './holidays.js?v=728a239d4215';
+export { DEFAULT_HOLIDAYS } from './holidays.js?v=08394093862f';
 export const REGIMES = {threeShift:'三班制', regular:'常日班替班'};
 export const RELIEF_SHIFTS = ['日轍','日剪','日售','日運','日調','日號','日售領','夜轍','夜剪','夜售','夜運','夜調'];
-export const EIGHT_HOUR_SHIFTS = ['常日售','晚常剪','晚常售','A售','B售','晚A售','早B售','A剪','B剪','晚A剪','早B剪','S','晚S','晚AS','早BS'];
+export const EIGHT_HOUR_SHIFTS = ['常剪','常日剪','常日售','晚常剪','晚常售','A售','B售','晚A售','早B售','A剪','B剪','晚A剪','早B剪','S','晚S','晚AS','早BS'];
 const HOLIDAY_NAMES = {'國慶日':'10-10','光復節':'10-25','行憲日':'12-25','行憲紀念日':'12-25'};
 function regularKind(symbol) {
   const starred=symbol.startsWith('*'), base=starred?symbol.slice(1):symbol;
@@ -32,7 +32,7 @@ export const KEYS = ['ordinary', 'ordinary34', 'rest02', 'rest38', 'rest912', 'h
 export const LABELS = ['延時工資 0–2H', '延時工資 3–4H', '休息日 0–2H', '休息日 3–8H', '休息日 9–12H', '國定出勤 0–8H', '國定 9–10H', '國定 11–12H', '國定例／休 0–8H'];
 export const HOUR_RATES = [1.34,1.67,1.34,1.67,2.67,1,1.34,1.67,1];
 export const RATE_RULE = '倍率依使用者提供之總務說明，僅標示分類、不計金額：'+LABELS.map((label,i)=>`${label}：${HOUR_RATES[i]}倍`).join('；');
-export const SYMBOLS = Object.freeze({ '日':'day', '夜':'night', '$日':'big', '$夜':'big', '*日':'holiday', '*夜':'holiday', '例':'rest', '休':'rest', '公休':'off', '特休':'leave', '家照':'noWork', '家照假':'noWork', '家庭照顧假':'noWork', '公假':'noWork', '喪假':'noWork', '身調假':'noWork', '身心調適假':'noWork', '選舉假':'noWork', '颱風假':'noWork', '生理假':'noWork', '補休':'noWork', '國慶日':'holidayOff', '行憲日':'holidayOff', '行憲紀念日':'holidayOff' });
+export const SYMBOLS = Object.freeze({ '日':'day', '夜':'night', '$日':'big', '$夜':'big', '*日':'holiday', '*夜':'holiday', '例':'rest', '休':'rest', '公休':'off', '特休':'leave', '國假':'noWork', '國定假日':'noWork', '家':'noWork', '家庭照顧':'noWork', '家照':'noWork', '家照假':'noWork', '家庭照顧假':'noWork', '公假':'noWork', '喪假':'noWork', '身調假':'noWork', '身心調適假':'noWork', '選舉假':'noWork', '颱風假':'noWork', '生理假':'noWork', '補休':'noWork', '國慶日':'holidayOff', '行憲日':'holidayOff', '行憲紀念日':'holidayOff' });
 const zero = () => Object.fromEntries(KEYS.map(k => [k, 0]));
 const round = n => Math.round(n * 10) / 10;
 export function hoursFor(type) {
@@ -108,11 +108,40 @@ export function calculate({ month, employees, holidays, confirmedMonths = [], in
       row.isTyphoonHoliday = row.date==='2026-10-24';
       row.isSpecialAttendance = row.date===STARRED_ATTENDANCE_DATE && (code.startsWith('*') || (!regular && row.kind==='rest'));
     }
+    // An explicit January move takes precedence over searching December.
+    const origin=byDate.get('2027-01-01');
+    if(month==='2027-01' && reviewed.has(month) && origin.isHoliday && !origin.duplicate
+        && (['rest','off'].includes(origin.kind) || (!regular && origin.kind==='big'))) {
+      const stars=days.slice(1,3).map(date=>byDate.get(date)).filter(r=>(r.shiftCode ?? r.symbol).startsWith('*'));
+      const target=stars[0];
+      if(stars.length===1 && !target.duplicate && !target.isHoliday
+          && ['holiday','holidayLong','holidayShort'].includes(target.kind)
+          && !rows.some(r=>[origin.date,target.date].includes(r.compensationTarget))) {
+        origin.movedTo=target.date;
+        target.movedFrom=origin.date;
+        origin.transfer=target.transfer=`${origin.date} → ${target.date}`;
+        transfers.push({source:origin.date,target:target.date,crossMonth:false,type:'newYear'});
+      }
+    }
     for (const row of rows) {
       if (row.duplicate) continue;
       if (!row.kind) { warn(row,row.symbol ? `無法辨識班別「${row.symbol}」。` : '班別空白／缺少當日資料。'); continue; }
       if (!reviewed.has(row.date.slice(0,7))) { warn(row,'該月國定本日清單未確認。'); continue; }
       const code=row.shiftCode ?? row.symbol;
+      if(row.movedTo) {
+        const keepRest=!regular && row.kind==='rest';
+        if(keepRest) row.hours=hoursFor('holidayRest');
+        if(row.kind==='big') row.hours=hoursFor('big');
+        const basis=keepRest?'保留國定例／休 8H':row.kind==='big'?'休息日出勤 2／6／3H':'未出勤 0H';
+        row.note=`元旦國定出勤挪至 ${row.movedTo}，本日${basis}`;
+        continue;
+      }
+      if(row.movedFrom) {
+        const short=row.kind==='holidayShort';
+        row.hours=hoursFor(short?'holidayShort':'holiday');
+        row.note=`${row.movedFrom} 元旦挪移，國定出勤 ${short?'8H':'8／2／1H'}`;
+        continue;
+      }
       if(row.isTyphoonDate) {
         if(row.isHoliday)warn(row,'颱風日期與國定日期重疊，請核對設定，不重複計入。');
         else if(!regular && row.kind==='rest') {row.typhoonHours[row.isTyphoonHoliday?'typhoonHoliday08':'typhoon08']=8;row.note='天災例／休：8H（1倍），依日期併入平日或假日0–8H；9H以後0H，另列末表';}
@@ -188,7 +217,7 @@ export function calculate({ month, employees, holidays, confirmedMonths = [], in
     // A known off-day stays searchable even when its own transfer needs review.
     for (const row of rows) row.inputUncertain = row.issues.length > 0;
     const occupied = new Set();
-    for (const source of rows.filter(r=>!r.issues.length && (r.typhoonMove || (!regular && r.isHoliday && r.kind==='off')))) {
+    for (const source of rows.filter(r=>!r.issues.length && (r.typhoonMove || (!regular && r.isHoliday && !r.movedTo && r.kind==='off')))) {
       const moving=Boolean(source.typhoonMove);
       let cursor = before(source.date), target;
       while (true) {
