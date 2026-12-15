@@ -1,4 +1,4 @@
-import {buildRenderer} from './rolling-stock.js?v=08394093862f';
+import {buildRenderer} from './rolling-stock.js?v=9ff3e0e6345c';
 
 const gold=[1,.704,.31], silver=[.91,.93,1];
 export const trains=[
