@@ -1,4 +1,4 @@
-import {REGIMES,TYPHOON_LABELS,sumTyphoonHours,typhoonValues,typhoonDateLabel} from './rules.js?v=9ff3e0e6345c';
+import {REGIMES,TYPHOON_LABELS,sumTyphoonHours,typhoonValues,typhoonDateLabel} from './rules.js?v=94bb13a165c1';
 
 export function printModel(report,index=null) {
   if(!report?.employees.length)return null;

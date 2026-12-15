@@ -1,4 +1,4 @@
-import { datesInMonth, validDate, KEYS, LABELS, REGIMES, STARRED_ATTENDANCE_DATE, STARRED_ATTENDANCE_RULE, TYPHOON_KEYS, TYPHOON_LABELS, TYPHOON_RULE, typhoonValues, typhoonDateLabel, RATE_RULE } from './rules.js?v=9ff3e0e6345c';
+import { datesInMonth, validDate, KEYS, LABELS, REGIMES, STARRED_ATTENDANCE_DATE, STARRED_ATTENDANCE_RULE, TYPHOON_KEYS, TYPHOON_LABELS, TYPHOON_RULE, typhoonValues, typhoonDateLabel, RATE_RULE } from './rules.js?v=94bb13a165c1';
 
 const text = v => String(v ?? '').trim();
 const NAME = ['姓名','員工姓名','員工'];
@@ -60,9 +60,63 @@ function findAnnualRosterBlocks(rows,ws) {
       label:`${label}｜${month}｜第 ${r+2}–${endRow+1} 列`,blockCount:2};
   });
 }
+// Validate the complete, order-independent group without shipping a list of names.
+const deputyGroup='e392ba6b0a9e698f7bfc38d08ba21013c2485ae83d663742af4ec851aede86c6';
+const checkedDeputies=new WeakMap();
+const compactName=value=>text(value).replace(/\s+/g,'');
+function deputyHeader(rows) {
+  if(rows.some(row=>text(row[2]).includes('AB班值勤表')))return -1;
+  return rows.findIndex((row,r)=>compactName(row[0])==='月日' &&
+    compactName(rows[r+1]?.[0])==='姓名' && !text(rows[r+1]?.[1]));
+}
+function deputyRange(rows,ws,header) {
+  const stations=rows.flatMap((row,i)=>i>header && compactName(row[0])==='竹南站'?[i]:[]);
+  const first=stations[0];
+  const group=ws['!merges']?.find(({s,e})=>s.r===first && s.c===0 && e.c===0);
+  if(stations.length!==1 || !group || group.e.r!==first+2 || group.e.r>=rows.length)
+    throw new Error('副站長班表需有唯一的「竹南站」三人合併區，請核對站別及範圍。');
+  const names=rows.slice(first,first+3).map(row=>compactName(row[1]));
+  if(names.includes('') || new Set(names).size!==3)throw new Error('竹南站副站長姓名缺漏或重複。');
+  return {first,key:JSON.stringify(names.sort())};
+}
+export async function verifyDeputySheets(XLSX,workbook) {
+  for(const name of workbook.SheetNames) {
+    const ws=workbook.Sheets[name];
+    if(!ws?.['!ref'])continue;
+    const range=XLSX.utils.decode_range(ws['!ref']);
+    if(range.e.r>10000 || range.e.c>366)continue;
+    let candidate=false;
+    for(let i=1;i<=range.e.r;i++){
+      if(compactName(ws['A'+i]?.v)==='月日' && compactName(ws['A'+(i+1)]?.v)==='姓名'){candidate=true;break;}
+    }
+    if(!candidate)continue;
+    const {rows}=sheetRows(XLSX,workbook,name);
+    const header=deputyHeader(rows);
+    if(header<0)continue;
+    const {key}=deputyRange(rows,ws,header);
+    if(!globalThis.crypto?.subtle)throw new Error('副站長名單核對需要 HTTPS 或本機 localhost 網址。');
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
+    const hex=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+    if(hex!==deputyGroup)throw new Error('竹南站副站長與指定的三人名單不符，請核對姓名。');
+    checkedDeputies.set(ws,key);
+  }
+}
 function findRosterBlocks(rows,ws) {
   const annual=findAnnualRosterBlocks(rows,ws);
   if(annual)return annual;
+  const titleRow=deputyHeader(rows);
+  if(titleRow>=0){
+    const {first,key}=deputyRange(rows,ws,titleRow);
+    if(checkedDeputies.get(ws)!==key)throw new Error('請重新匯入並核對竹南站副站長名單。');
+    const title=compactName(rows[titleRow][2]).match(/(\d{3,4})年(\d{1,2})月/);
+    if(!title)throw new Error('副站長班表缺少年月。');
+    const month=`${Number(title[1])+(title[1].length===3?1911:0)}-${title[2].padStart(2,'0')}`;
+    const r=titleRow+1;
+    const columns=rows[r].flatMap((v,c)=>c>=2 && text(v)?[{c,date:month+'-'+text(v).replace(/日$/,'').padStart(2,'0')}]:[]);
+    return [{id:String(r),layout:'wide',deputy:true,r,titleRow,startRow:first,endRow:first+2,
+      nameCol:1,idCol:-1,month,columns,regime:'threeShift',blockCount:1,
+      label:`竹南站副站長｜指定三人｜第 ${first+1}–${first+3} 列`}];
+  }
   const blocks=[];
   for (let r=2;r<rows.length;r++) {
     const nameCol=rows[r-1].findIndex(v=>text(v)==='星期');
@@ -133,7 +187,7 @@ export function parseSheet(XLSX, workbook, sheetName, month, blockId='', {regime
   const date1904=!!workbook.Workbook?.WBProps?.date1904;
   const candidates=nameHeaders(XLSX,rows,month,date1904);
   const detected=findRosterBlocks(rows,ws);
-  const blocks=candidates.length && !detected[0]?.annual ? [] : detected;
+  const blocks=candidates.length && !detected[0]?.annual && !detected[0]?.deputy ? [] : detected;
   if(blocks.length && !blockId)throw new Error('請選擇班表區段，並確認適用班制。');
   const schema=blocks.length ? blocks.find(b=>b.id===blockId) : candidates[0];
   if (blocks.length && !schema)throw new Error('所選班表區段無效，請重新選擇。');
@@ -143,7 +197,8 @@ export function parseSheet(XLSX, workbook, sheetName, month, blockId='', {regime
     const expected=datesInMonth(month);
     if(schema.columns.length!==expected.length || schema.columns.some((col,i)=>col.date!==expected[i] || col.c!==schema.nameCol+i+1))throw new Error('區段日期欄必須完整、依序且連續，請核對缺日／重複欄。');
     if([schema.titleRow,schema.r-1,schema.r].some(r=>rows[r].some((_,c)=>ws[XLSX.utils.encode_cell({r,c})]?.f)))throw new Error('區段表頭包含公式，請另存為值後核對。');
-    if(schema.columns.some(col=>text(rows[schema.r-1][col.c])!=='日一二三四五六'[new Date(col.date+'T00:00:00Z').getUTCDay()]))throw new Error('星期列與結算年月日期不符，請核對班表版本。');
+    if(!schema.deputy && schema.columns.some(col=>text(rows[schema.r-1][col.c])!=='日一二三四五六'[new Date(col.date+'T00:00:00Z').getUTCDay()]))throw new Error('星期列與結算年月日期不符，請核對班表版本。');
+    if(schema.deputy && (regime!=='threeShift' || ws['A'+(schema.startRow+1)]?.f))throw new Error('請核對副站長三班制與站別。');
   }
   const titleText=[sheetName,...rows.slice(schema.titleRow ?? 0,schema.r).flat().filter(v=>typeof v==='string')].join(' ');
   for (const m of titleText.matchAll(/(\d{3,4})年\s*(\d{1,2})月/g)) {
@@ -176,9 +231,10 @@ export function parseSheet(XLSX, workbook, sheetName, month, blockId='', {regime
     if(leading.some(n=>!n || n==='段替班') || new Set(leading).size!==excludeLeading)throw new Error(`${regularSection}前三位姓名缺漏或重複，無法確認站長／總務排除範圍。`);
   }
   let externalSupport = false;
-  for (let r=schema.r+1;r<=(schema.endRow ?? rows.length-1);r++) {
+  for (let r=schema.startRow ?? schema.r+1;r<=(schema.endRow ?? rows.length-1);r++) {
     if (!rows[r].some(v=>v!==null && text(v)!=='')) continue;
-    const rawName=safe(r,schema.nameCol), name=text(rawName);
+    const rawName=safe(r,schema.nameCol), name=schema.deputy?compactName(rawName):text(rawName);
+    if(schema.deputy && (!name || typeof rawName!=='string'))throw new Error('副站長姓名須為文字，請核對第 '+(r+1)+' 列。');
     if (regime==='regular' && schema.layout==='wide' && name==='段替班') externalSupport = true;
     if (externalSupport) {
       excluded.push({name:name || `外部支援（第 ${r+1} 列，未具名）`,source:ref(r,schema.nameCol),reason:'段替班區及其後：外部支援'});
