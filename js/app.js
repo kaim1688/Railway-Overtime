@@ -1,10 +1,10 @@
-import { KEYS, LABELS, HOUR_RATES, REGIMES, datesInMonth, previousMonth, STARRED_ATTENDANCE_DATE, TYPHOON_KEYS, typhoonValues, typhoonDateLabel } from './rules.js?v=9ff3e0e6345c';
-import { readWorkbook, reportWorkbook, rosterBlocks, rosterMonth, hasRosterLayout } from './excel.js?v=9ff3e0e6345c';
-import { defaultCalendars, parseHolidayInput, calculateImportedRoster } from './workflow.js?v=9ff3e0e6345c';
-import { sampleRows, templateRows } from './sample.js?v=9ff3e0e6345c';
-import {initPrinting,clearPrint} from './print.js?v=9ff3e0e6345c';
-import {initCatEffect} from './cat.js?v=9ff3e0e6345c';
-import {initLanding} from './landing.js?v=9ff3e0e6345c';
+import { KEYS, LABELS, HOUR_RATES, REGIMES, datesInMonth, previousMonth, STARRED_ATTENDANCE_DATE, TYPHOON_KEYS, typhoonValues, typhoonDateLabel } from './rules.js?v=94bb13a165c1';
+import { readWorkbook, verifyDeputySheets, reportWorkbook, rosterBlocks, rosterMonth, hasRosterLayout } from './excel.js?v=94bb13a165c1';
+import { defaultCalendars, parseHolidayInput, calculateImportedRoster } from './workflow.js?v=94bb13a165c1';
+import { sampleRows, templateRows } from './sample.js?v=94bb13a165c1';
+import {initPrinting,clearPrint} from './print.js?v=94bb13a165c1';
+import {initCatEffect} from './cat.js?v=94bb13a165c1';
+import {initLanding} from './landing.js?v=94bb13a165c1';
 const $=id=>document.getElementById(id);
 const XLSX=globalThis.XLSX;
 const mobile=window.matchMedia('(max-width:720px)');
@@ -90,6 +90,7 @@ async function importFile(event,which) {
     if(!/\.xlsx$/i.test(file.name))throw new Error('請匯入 .xlsx 格式。');
     if(file.size>20*1024*1024)throw new Error('檔案超過 20MB，請另存所需工作表。');
     const workbook=readWorkbook(XLSX,await file.arrayBuffer());
+    await verifyDeputySheets(XLSX,workbook);
     if(which==='current') {
       let layoutError;
       const found=workbook.SheetNames.some(name=>{
