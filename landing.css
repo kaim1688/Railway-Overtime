@@ -240,10 +240,19 @@ dialog input{accent-color:#b3672a;width:17px;height:17px;flex:none}
 }
 
 /* The branch, the silk and their hit areas live in painting coordinates. */
-.sprig,.paper-lantern{position:absolute;background:center/100% 100% no-repeat;pointer-events:none}
-.sprig{left:11%;top:-4.2%;width:20.4%;aspect-ratio:2;transform-origin:4% 6%;transform:rotate(var(--sway,0deg));background-image:url(assets/sprig.webp);transition:filter 1.35s}
+.sprig{position:absolute;pointer-events:none;left:11%;top:-4.2%;width:20.4%;aspect-ratio:2;transform-origin:4% 6%;transform:rotate(var(--sway,0deg));background:url(assets/sprig.webp) center/100% 100% no-repeat;transition:filter 1.35s}
 :host([data-theme=dark]) .sprig{filter:brightness(.73) hue-rotate(-22deg) saturate(.8)}
-.paper-lantern{left:74.2%;top:12%;width:5.6%;height:21%;transform-origin:50% 0;transform:rotate(var(--bell,0deg));background-image:url(assets/lantern.webp)}
+/* Keep the cap and the end of the tassel in the stationary painting. */
+.paper-lantern{
+  position:absolute;pointer-events:none;
+  mask-image:radial-gradient(ellipse closest-side,black 74%,transparent);
+}
+.paper-lantern::before{
+  content:"";position:absolute;inset:0;
+  background:var(--art) var(--offset)/var(--size) no-repeat;
+  transform-origin:50% 0;transform:rotate(clamp(-1.25deg,calc(var(--bell,0deg) * .115),1.25deg));
+}
+.no-motion .paper-lantern{display:none}
 .wonder{position:absolute;pointer-events:auto;translate:-50% -50%;border-radius:50%;width:max(44px,7.4%);height:max(44px,10%)}
 header{pointer-events:none}
 header button{pointer-events:auto}
@@ -258,7 +267,6 @@ main :is(button,a,#dropzone,#error){pointer-events:auto}
 @keyframes announce{0%,100%{opacity:0}8%,84%{opacity:1}}
 @media(aspect-ratio < 2/3){
   .vista,.touch-layer{transform:translate(-50%,max(-12px,min(0px,calc((100svh - 100%)*.31))))}
-  .paper-lantern{left:65.3%;top:7.9%;width:10%;height:10%}
   .sprig{left:8%;top:-1.6%;width:42%}
   .wonder{width:max(44px,13%);height:max(44px,5%)}
   .wonder[data-action=island]{width:22%}

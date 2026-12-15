@@ -1,6 +1,7 @@
 // Each outline follows the free end only. The knot and the short end against
 // the cat's chest stay in the painting. Coordinates are local to each swatch.
 const landscape = {
+  lantern: {x:1236, y:130, w:98, h:139},
   x: 1340, y: 480, width: 192, height: 148, split: 70, fringe: 158,
   outline: {
     dawn: 'M20 38 Q39 62 60 49 C94 26 116 26 147 38 Q165 42 172 45 Q177 50 171 82 Q166 113 152 132 L149 132 C149 113 128 88 92 94 Q61 97 20 64Z',
@@ -8,6 +9,7 @@ const landscape = {
   }
 };
 const portrait = {
+  lantern: {x:554, y:166, w:80, h:107},
   x: 610, y: 440, width: 144, height: 112, split: 53, fringe: 113,
   outline: {
     dawn: 'M15 30 Q35 48 52 39 Q79 20 105 29 L123 36 Q132 40 117 81 L109 97 Q100 70 75 74 Q45 78 15 54Z',
@@ -109,7 +111,9 @@ export function createLandscape(element) {
   image.alt = '';
   const canvas = document.createElement('canvas');
   canvas.className = 'scarf';
-  element.append(image,canvas);
+  const lantern = document.createElement('span');
+  lantern.className = 'paper-lantern';
+  element.append(image,canvas,lantern);
   const ctx = canvas.getContext('2d');
   let crop, material;
   return {
@@ -122,6 +126,16 @@ export function createLandscape(element) {
       crop = next;
       material = null;
       image.src = 'assets/' + this.theme + (tall ? '-tall' : '') + '.webp';
+      // Move only the painted lantern inside a fixed window above the cap.
+      // Use the same decoded scene so the lamp also matches during a dissolve.
+      const {x,y,w,h} = crop.lantern;
+      lantern.style.left = 100 * x / view.w + '%';
+      lantern.style.top = 100 * y / view.h + '%';
+      lantern.style.width = 100 * w / view.w + '%';
+      lantern.style.height = 100 * h / view.h + '%';
+      lantern.style.setProperty('--art', `url("${image.src}")`);
+      lantern.style.setProperty('--size', `${100*view.w/w}% ${100*view.h/h}%`);
+      lantern.style.setProperty('--offset', `${100*x/(view.w-w)}% ${100*y/(view.h-h)}%`);
       canvas.width = crop.width;
       canvas.height = crop.height;
       canvas.style.left = 100 * crop.x / view.w + '%';

@@ -1,4 +1,4 @@
-import {initWorld} from './world.js?v=08394093862f';
+import {initWorld} from './world.js?v=9ff3e0e6345c';
 
 export function waitForPresentation(ms, signal) {
   if (signal.aborted) return Promise.resolve();
