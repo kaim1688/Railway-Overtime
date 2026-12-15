@@ -1,6 +1,6 @@
-import {createRailway,drawTicket,trains} from './railway.js?v=728a239d4215';
-import {createSeasons,scenes} from './seasons.js?v=728a239d4215';
-import {createLandscape,createScarfMotion} from './scarf.js?v=728a239d4215';
+import {createRailway,drawTicket,trains} from './railway.js?v=08394093862f';
+import {createSeasons,scenes} from './seasons.js?v=08394093862f';
+import {createLandscape,createScarfMotion} from './scarf.js?v=08394093862f';
 
 // The world never reads the workbook. Canvas positions are mapped from the artwork,
 // including its crop, CSS parallax, mobile framing and tablet layout.
